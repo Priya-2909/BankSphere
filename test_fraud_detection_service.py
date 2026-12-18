@@ -110,3 +110,24 @@ def test_unknown_flag_is_rejected():
 
     with pytest.raises(ValueError):
         service.ReviewFlag(999)
+
+def test_transfers_spread_over_more_than_two_minutes_do_not_trigger_rule():
+    base_time = datetime(2026, 12, 18, 10, 0, 0)
+
+    transactions = [
+        Transaction(
+            transaction_id=i + 1,
+            account_id=101,
+            transaction_type="transfer",
+            amount=100,
+            transaction_date=base_time + timedelta(seconds=offset),
+        )
+        for i, offset in enumerate([0, 40, 80, 120, 160])
+    ]
+
+    service = FraudDetectionService(transactions=transactions)
+
+    result = service.Evaluate(5)
+
+    assert result is None
+    assert service.fraud_flags == []

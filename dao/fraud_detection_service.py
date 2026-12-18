@@ -7,7 +7,7 @@ from exception.custom_exceptions import SuspiciousActivityError
 
 
 class FraudDetectionService(IFraudDetectionService):
-    """Detect suspicious transfer patterns using in-memory collections."""
+    """Detect suspicious transaction patterns using in-memory collections."""
 
     def __init__(self, transactions=None, fraud_flags=None):
         self.transactions = list(transactions) if transactions is not None else []
@@ -28,19 +28,35 @@ class FraudDetectionService(IFraudDetectionService):
         if transaction.transaction_type.lower() != "transfer":
             return None
 
-        target_time = transaction.transaction_date
-
+        # Find transfers from the same account.
         matching_transfers = [
             t for t in self.transactions
             if t.account_id == transaction.account_id
             and t.transaction_type.lower() == "transfer"
-            and abs(t.transaction_date - target_time) <= timedelta(minutes=2)
         ]
 
-        if len(matching_transfers) < 5:
+        # Sort transfers chronologically to evaluate rolling
+        # two-minute windows.
+        matching_transfers.sort(key=lambda t: t.transaction_date)
+
+        suspicious_pattern_found = False
+
+        for index, start_transfer in enumerate(matching_transfers):
+            window_end = start_transfer.transaction_date + timedelta(minutes=2)
+
+            transfers_in_window = [
+                t for t in matching_transfers[index:]
+                if t.transaction_date <= window_end
+            ]
+
+            if len(transfers_in_window) >= 5:
+                suspicious_pattern_found = True
+                break
+
+        if not suspicious_pattern_found:
             return None
 
-        # Avoid creating duplicate flags for the same transaction.
+        # Check whether this transaction already has a rapid-transfer flag.
         existing_flag = next(
             (
                 flag for flag in self.fraud_flags
@@ -51,22 +67,29 @@ class FraudDetectionService(IFraudDetectionService):
         )
 
         if existing_flag is not None:
-            return existing_flag
+            raise SuspiciousActivityError(
+                "Suspicious activity detected: five or more rapid "
+                "transfers from the same account within two minutes."
+            )
 
+        # Create a flag for manual review.
         flag = FraudFlag(
             flag_id=max(
                 (f.flag_id or 0 for f in self.fraud_flags),
                 default=0,
             ) + 1,
             transaction_id=transactionId,
-            reason="Five or more rapid transfers from the same account within two minutes.",
+            reason=(
+                "Five or more rapid transfers from the same account "
+                "within two minutes."
+            ),
         )
 
         self.fraud_flags.append(flag)
 
         raise SuspiciousActivityError(
-            "Suspicious activity detected: five or more rapid transfers "
-            "from the same account within two minutes."
+            "Suspicious activity detected: five or more rapid "
+            "transfers from the same account within two minutes."
         )
 
     def GetUnreviewedFlags(self):
