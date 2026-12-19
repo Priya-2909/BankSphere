@@ -166,13 +166,13 @@ python -m pytest test_entities.py -v
 
 ## Current Verification Status
 
-The latest recorded automated test run completed successfully:
+The latest automated test run completed successfully with **115 tests passed**.
 
-**100 passed in 1.99 seconds**
+The main menu and all seven menu groups were opened manually. The SQL Server connectivity check succeeded, and all four database-backed reports returned results during manual checks.
 
-The main menu and all seven menu groups were opened manually. The SQL Server connectivity check succeeded. All four database-backed reports returned results during manual checks.
+The six database tables contain at least 10 sample rows each. The ER diagram is available as a separate PDF deliverable.
 
-These checks confirm the tested paths work. Complete end-to-end validation of every customer, account, transaction, card, and fraud operation remains a separate verification task.
+These results confirm the tested paths work. Complete end-to-end validation of every required operation and reconciliation of all service-interface requirements against the official case study remain part of the final review.
 
 ## Agile Development
 
