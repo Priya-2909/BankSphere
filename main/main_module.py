@@ -1,4 +1,3 @@
-
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -329,6 +328,40 @@ class MainModule:
             else:
                 print("Invalid choice.")
 
+    def domain_menu(self):
+        while True:
+            print("\n--- Domain Operations ---")
+            print("1. View account domain details")
+            print("2. Execute a sample transaction")
+            print("3. Reverse a sample transaction")
+            print("0. Back")
+            choice = input("Choose an operation: ").strip()
+
+            if choice == "0":
+                return
+            elif choice == "1":
+                account_id = self.read_int("Account ID: ")
+                account = self.account_service.GetAccountById(account_id)
+                if account is None:
+                    print("Account not found.")
+                else:
+                    print(account.account_details())
+            elif choice in ("2", "3"):
+                from entity.transaction import Transaction
+
+                transaction = Transaction(
+                    transaction_type="Domain Demo",
+                    amount=self.read_amount("Sample amount: "),
+                )
+                if choice == "2":
+                    print(transaction.execute())
+                else:
+                    transaction.execute()
+                    print(transaction.reverse())
+            else:
+                print("Invalid choice.")
+
+
     def main(self):
         menus = {
             "1": self.customer_menu,
@@ -338,10 +371,13 @@ class MainModule:
             "5": self.fraud_menu,
             "6": self.database_menu,
             "7": self.report_menu,
+            "8": self.domain_menu,
         }
 
         while True:
-            print("\n========== BANKSPHERE ==========")
+            print("\n================================")
+            print("       BANKSPHERE MENU")
+            print("================================")
             print("1. Customer Operations")
             print("2. Account Operations")
             print("3. Transaction Operations")
@@ -349,21 +385,25 @@ class MainModule:
             print("5. Fraud Detection Operations")
             print("6. Database Context Operations")
             print("7. Report Generator Operations")
+            print("8. Domain Operations")
             print("0. Exit")
             print("================================")
+
             choice = input("Enter your choice: ").strip()
 
             if choice == "0":
-                print("Thank you for using BankSphere.")
-                return
-            action = menus.get(choice)
-            if action:
+                print("Exiting BankSphere. Goodbye!")
+                break
+
+            menu_action = menus.get(choice)
+
+            if menu_action:
                 try:
-                    action()
+                    menu_action()
                 except Exception as exc:
                     print(f"Unable to open this menu: {exc}")
             else:
-                print("Invalid choice. Please enter a number from 0 to 7.")
+                print("Invalid choice. Please enter a number from 0 to 8.")
 
 
 if __name__ == "__main__":

@@ -91,3 +91,10 @@ def test_empty_data_returns_empty_reports():
     assert generator.get_monthly_transaction_volume() == {}
     assert generator.get_top_spending_customers() == []
     assert generator.get_unreviewed_fraud_flags() == []
+
+def test_account_statement_returns_empty_for_date_range(sample_data):
+    result = sample_data.get_account_statement(
+        101, date(2026, 3, 1), date(2026, 3, 31)
+    )
+
+    assert result == []

@@ -1,4 +1,3 @@
-
 # BankSphere - Banking Management System
 
 ## Project Overview
@@ -9,7 +8,7 @@ BankSphere is an educational banking management system built with Python and Mic
 
 - Python 3.13
 - Microsoft SQL Server
-- Database: BankSphereDB
+- Database: `BankSphereDB`
 - pyodbc
 - pytest
 - Git and GitHub
@@ -28,6 +27,7 @@ BankSphere is an educational banking management system built with Python and Mic
 - Top spending customers
 - Unreviewed fraud-flag reports
 - Menu-driven console interface
+- Domain model demonstration
 - Input validation and exception handling
 
 ## Project Structure
@@ -47,15 +47,6 @@ BankSphere/
 │   ├── database_card_service.py
 │   └── database_fraud_detection_service.py
 ├── entity/
-│   ├── customer.py
-│   ├── account.py
-│   ├── savings_account.py
-│   ├── checking_account.py
-│   ├── transaction.py
-│   ├── transfer_transaction.py
-│   ├── card.py
-│   ├── branch.py
-│   └── fraud_flag.py
 ├── exception/
 ├── main/
 │   ├── main_module.py
@@ -69,18 +60,9 @@ BankSphere/
 │   └── property_util.py
 ├── schema.sql
 ├── sample_data.sql
+├── ER Diagram.pdf
 ├── settings.properties.example
-├── test_entities.py
-├── test_customer_service.py
-├── test_account_service.py
-├── test_transaction_service.py
-├── test_card_service.py
-├── test_fraud_detection_service.py
-├── test_report_generator.py
-├── test_database_transaction_service.py
-├── test_database_card_service.py
-├── test_database_fraud_detection_service.py
-├── test_database_report_generator.py
+├── requirements.txt
 └── README.md
 ```
 
@@ -104,7 +86,7 @@ cd BankSphere
 ### 2. Install dependencies
 
 ```powershell
-python -m pip install pyodbc pytest
+python -m pip install -r requirements.txt
 ```
 
 ### 3. Configure the database connection
@@ -119,9 +101,9 @@ Edit `settings.properties` to match your SQL Server instance and authentication 
 
 ### 4. Prepare the database
 
-In SSMS, select or create `BankSphereDB`. Review `schema.sql` and `sample_data.sql`, then execute them in the appropriate order.
+In SQL Server Management Studio, select or create `BankSphereDB`. Review `schema.sql` and `sample_data.sql`, then execute them in the appropriate order.
 
-**Warning:** Review scripts before running them against a database containing data you want to preserve.
+**Warning:** Review the scripts before running them against a database containing data you want to preserve. The sample-data script is intended for a freshly prepared database and should not be rerun against an already populated database.
 
 ## Running the Application
 
@@ -131,7 +113,7 @@ From the project root:
 python -m main.main_module
 ```
 
-The console menu provides:
+The main menu provides:
 
 1. Customer Operations
 2. Account Operations
@@ -140,6 +122,7 @@ The console menu provides:
 5. Fraud Detection Operations
 6. Database Context Operations
 7. Report Generator Operations
+8. Domain Operations
 0. Exit
 
 Use `0` inside a submenu to return to the main menu. Use `0` at the main menu to exit.
@@ -155,7 +138,7 @@ python -m main.domain_demo
 Run the full test suite:
 
 ```powershell
-python -m pytest
+python -m pytest -q
 ```
 
 Run an individual test module:
@@ -166,13 +149,11 @@ python -m pytest test_entities.py -v
 
 ## Current Verification Status
 
-The latest automated test run completed successfully with **115 tests passed**.
+The latest recorded automated test run completed successfully with **129 tests passed**.
 
-The main menu and all seven menu groups were opened manually. The SQL Server connectivity check succeeded, and all four database-backed reports returned results during manual checks.
+Python compilation of `main/main_module.py` also completed successfully.
 
-The six database tables contain at least 10 sample rows each. The ER diagram is available as a separate PDF deliverable.
-
-These results confirm the tested paths work. Complete end-to-end validation of every required operation and reconciliation of all service-interface requirements against the official case study remain part of the final review.
+These checks confirm that the current test suite passes and the main module has valid Python syntax. They do not independently confirm that every case-study requirement or every database-backed operation has been fully validated.
 
 ## Agile Development
 
@@ -199,9 +180,9 @@ The project follows a four-sprint case-study structure.
 - Database-backed transaction, card, and fraud services
 - Database-backed reports
 - Console menu integration
-- Testing, exception handling, and final documentation
+- Testing, exception handling, and documentation
 
-Verify each sprint's completed tasks against the official case-study checklist before submission.
+Verify sprint completion against the official case-study checklist before submission.
 
 ## Version Control
 

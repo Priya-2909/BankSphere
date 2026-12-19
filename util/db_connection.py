@@ -2,6 +2,7 @@
 import pyodbc
 
 from util.property_util import PropertyUtil
+from exception.custom_exceptions import DatabaseConnectionError
 
 
 class DBConnection:
@@ -17,7 +18,7 @@ class DBConnection:
                     timeout=5
                 )
             except pyodbc.Error as error:
-                raise ConnectionError(
+                raise DatabaseConnectionError(
                     f"Failed to connect to BankSphereDB: {error}"
                 ) from error
 
