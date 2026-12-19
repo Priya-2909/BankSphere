@@ -1,52 +1,83 @@
-# BankSphere – Banking Management System
+# BankSphere - Banking Management System
 
 ## Project Overview
 
-BankSphere is a Python-based banking management system case study using Microsoft SQL Server. The project demonstrates database design, object-oriented programming, business-rule validation, Agile methodology, and software testing.
+BankSphere is a Python-based banking management system developed as an educational case study using Microsoft SQL Server. It demonstrates database design, object-oriented programming, service-layer implementation, business-rule validation, automated testing, and Agile development practices.
 
-Development is organized into four sprints, following the requirements defined in the BankSphere case study.
+The project is organized into four development sprints, following the BankSphere case study requirements.
 
 ## Objectives
 
 - Manage customer information and bank accounts.
 - Model savings and checking accounts.
-- Support deposits, withdrawals, and fund-transfer workflows.
-- Represent cards, branches, transactions, and fraud flags.
-- Enforce domain validation and banking business rules.
-- Integrate database access and services in later development stages.
-- Demonstrate sprint planning, implementation, testing, and version control.
+- Support deposits, withdrawals, and fund transfers.
+- Represent transactions, cards, branches, and fraud flags.
+- Apply domain validation and banking business rules.
+- Integrate Python services with Microsoft SQL Server.
+- Demonstrate sprint planning, testing, version control, and documentation.
 
 ## Technology Stack
 
-- **Programming Language:** Python 3.13
+- **Language:** Python 3.13
 - **Database:** Microsoft SQL Server
 - **Database Name:** BankSphereDB
-- **Database Connectivity:** pyodbc (planned for database integration)
-- **Development Environment:** Visual Studio Code
-- **Version Control:** Git and GitHub
+- **Database Connectivity:** pyodbc
 - **Testing:** pytest
+- **Version Control:** Git and GitHub
+- **Development Environment:** Visual Studio Code
 
 ## Project Structure
 
 ```text
 BankSphere/
-├── entity/                 # Banking domain entity classes
-├── dao/                    # Data access layer
-├── exception/              # Custom exception classes
-├── util/                   # Shared utilities and configuration
-├── main/                   # Application entry points and demos
-│   └── domain_demo.py      # Sprint 2 domain model demonstration
-├── tests/                  # Test package
-├── test_entities.py        # Entity and business-rule tests
-├── schema.sql              # Database schema
-├── sample_data.sql         # Sample database data
-├── README.md               # Project documentation
-└── .gitignore              # Git ignore rules
+|-- dao/
+|   |-- customer_service.py
+|   |-- account_service.py
+|   |-- transaction_service.py
+|   |-- card_service.py
+|   |-- fraud_detection_service.py
+|   |-- service_interfaces.py
+|   |-- database_customer_service.py
+|   |-- database_account_service.py
+|   `-- database_transaction_service.py
+|-- entity/
+|   |-- customer.py
+|   |-- account.py
+|   |-- savings_account.py
+|   |-- checking_account.py
+|   |-- transaction.py
+|   |-- transfer_transaction.py
+|   |-- card.py
+|   |-- branch.py
+|   `-- fraud_flag.py
+|-- exception/
+|   `-- custom_exceptions.py
+|-- main/
+|   `-- domain_demo.py
+|-- report/
+|   `-- report_generator.py
+|-- util/
+|   |-- db_connection.py
+|   |-- database_context.py
+|   `-- property_util.py
+|-- schema.sql
+|-- sample_data.sql
+|-- settings.properties.example
+|-- test_entities.py
+|-- test_customer_service.py
+|-- test_account_service.py
+|-- test_transaction_service.py
+|-- test_report_generator.py
+|-- test_database_transaction_service.py
+|-- README.md
+`-- .gitignore
 ```
+
+This structure highlights the main project components. Additional test files and modules may be present as development continues.
 
 ## Database
 
-The database is named `BankSphereDB` and is designed around six core tables:
+The SQL Server database is named `BankSphereDB`. Its schema includes six core tables:
 
 1. Customer
 2. Account
@@ -55,41 +86,73 @@ The database is named `BankSphereDB` and is designed around six core tables:
 5. Card
 6. FraudFlag
 
-The schema defines relational structures and database constraints. Database connectivity and integration will be implemented in the relevant development sprint.
+The Python database layer uses parameterized SQL queries through `pyodbc`. Database-backed customer, account, and transaction services have been implemented.
 
-## Project Progress
+## Setup and Configuration
 
-### Sprint 1 – Database Design and Setup
+### Prerequisites
 
-- [x] Initialize the Git repository and project structure.
-- [x] Create the database schema.
-- [x] Commit and tag the Sprint 1 work.
-- [ ] Complete any remaining Sprint 1 deliverables required by the case study.
+- Python 3.13
+- Microsoft SQL Server
+- SQL Server Management Studio (SSMS), for database management
+- An installed Microsoft ODBC driver supported by `pyodbc`
+- Git
 
-### Sprint 2 – Domain Model
+### 1. Clone the repository
 
-- [x] Create the nine domain entity classes.
-- [x] Implement the account inheritance hierarchy.
-- [x] Add constructors, properties, and domain validation.
-- [x] Implement core business-rule methods.
-- [x] Create the console domain demonstration.
-- [x] Run entity tests: **34 passed**.
-- [x] Commit and tag Sprint 2.
+```powershell
+git clone https://github.com/Priya-2909/BankSphere.git
+cd BankSphere
+```
 
-### Sprint 3 – Service Layer
+### 2. Install dependencies
 
-Planned work includes service interfaces, custom exceptions, and service-level workflows, following the case study requirements.
+```powershell
+python -m pip install pyodbc pytest
+```
 
-### Sprint 4 – Database Integration and Final Validation
+### 3. Configure the database connection
 
-Planned work includes database access implementations, integration, testing, and final documentation.
+Create your local configuration file from the example:
 
-## How to Run
+```powershell
+Copy-Item settings.properties.example settings.properties
+```
 
-Run the domain model demonstration from the project root:
+Edit `settings.properties` to match your local SQL Server configuration.
+
+Example for a local SQL Server using Windows Authentication:
+
+```properties
+hostname=localhost
+database=BankSphereDB
+username=
+password=
+port=1434
+```
+
+The connection utility uses Windows Authentication for this configuration. The actual server and port must match your local SQL Server setup. The example port is not necessarily the port used by your SQL Server instance.
+
+### 4. Create and populate the database
+
+Use SQL Server Management Studio to create or select `BankSphereDB`, then execute `schema.sql` and `sample_data.sql` in the appropriate order.
+
+**Caution:** Review the SQL scripts before running them against a database containing data you want to preserve.
+
+### 5. Run the domain demonstration
+
+From the project root:
 
 ```powershell
 python -m main.domain_demo
+```
+
+## Running Tests
+
+Run the complete test suite:
+
+```powershell
+python -m pytest -q
 ```
 
 Run the entity tests:
@@ -98,12 +161,65 @@ Run the entity tests:
 python -m pytest test_entities.py -v
 ```
 
+Run the database transaction service tests:
+
+```powershell
+python -m pytest test_database_transaction_service.py -v
+```
+
+The latest recorded full-suite result during development was **81 passed**. Run the tests again after making changes to confirm the current result.
+
+The database transaction tests use SQL Server and require a working database connection.
+
+## Project Progress
+
+### Sprint 1 - Database Design
+
+- [x] Create and commit the database schema.
+- [x] Create the Git repository and Sprint 1 tag.
+- [ ] Verify all remaining Sprint 1 deliverables against the case study checklist.
+
+### Sprint 2 - Domain Model
+
+- [x] Implement nine domain entity classes.
+- [x] Implement savings and checking account inheritance.
+- [x] Add domain validation and business-rule methods.
+- [x] Create a domain demonstration.
+- [x] Pass the entity test suite.
+- [x] Commit and tag Sprint 2.
+
+### Sprint 3 - Service Layer
+
+- [x] Implement service interfaces.
+- [x] Implement custom exceptions.
+- [x] Implement in-memory customer, account, transaction, card, and fraud-detection services.
+- [x] Implement report generation.
+- [x] Add service and report tests.
+- [x] Commit and tag Sprint 3.
+
+### Sprint 4 - Database Integration and Validation
+
+- [x] Implement SQL Server connection utilities.
+- [x] Implement shared database query utilities.
+- [x] Implement database-backed customer service.
+- [x] Implement database-backed account service.
+- [x] Implement database-backed transaction service.
+- [x] Add database transaction integration tests.
+- [x] Commit and push the database service implementation.
+- [ ] Verify and complete the remaining Sprint 4 requirements from the case study.
+- [ ] Finalize the console application and documentation as required by the case study.
+
 ## Version Control
 
-The project uses Git and GitHub. Sprint tags currently include:
+Repository: https://github.com/Priya-2909/BankSphere
+
+Sprint tags:
 
 - `sprint-1`
 - `sprint-2`
+- `sprint-3`
+
+The latest database-service commit is `bbd64d3`.
 
 ## Author
 
